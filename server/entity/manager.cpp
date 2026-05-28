@@ -9,6 +9,7 @@
 #include <stack>
 #include <thread>
 #include <unordered_map>
+#include <limits>
 
 namespace Entities {
 class EntityCounterOverflowException: public std::exception {
@@ -53,7 +54,7 @@ class Manager: public IManager {
       m_freeIds.pop();
     } else {
       static EntityId entcounter = 0;
-      if (entcounter == UINT_MAX) throw EntityCounterOverflowException();
+      if (entcounter == std::numeric_limits<EntityId>::max()) throw EntityCounterOverflowException();
       freeId = ++entcounter;
     }
 
