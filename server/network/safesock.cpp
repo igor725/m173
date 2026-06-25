@@ -22,10 +22,9 @@ bool SafeSocket::pushQueue() {
   }
 
   while (!m_closed && m_queue.size() > 0) {
-    auto sent = m_sock.write(m_queue.data(), m_queue.size());
-    if (sent > 0)
-      m_queue.erase(m_queue.begin(), m_queue.begin() + sent);
-    else {
+    if (auto sent = m_sock.write(m_queue.data(), m_queue.size())) {
+      m_queue.erase(m_queue.begin(), m_queue.begin() + sent.value());
+    } else {
       if (++m_fails < 10)
         break;
       else {

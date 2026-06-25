@@ -182,7 +182,7 @@ private:
 
   template <typename T>
   bool sendTo(T& sock) {
-    return sock.write(m_data.data(), m_data.size());
+    return sock.write(m_data.data(), m_data.size()) == m_data.size();
   }
 
   protected:

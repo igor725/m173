@@ -103,7 +103,7 @@ class MOTDException: public std::exception {
 static std::atomic<uint32_t> g_clientCount    = 0;
 static std::atomic<uint32_t> g_maxClientCount = 0;
 
-ClientLoop::ClientLoop(sockpp::tcp_socket& sock, sockpp::inet_address& addr) {
+ClientLoop::ClientLoop(sockpp::tcp_socket&& sock, sockpp::inet_address& addr) {
   static uint64_t playerRef = 0;
   if (g_maxClientCount == 0) g_maxClientCount = accessConfig().getItem("bind.max_clients").getValue<uint32_t>();
 

@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <sockpp/error.h>
 #include <sockpp/tcp_acceptor.h>
 #include <spdlog/spdlog.h>
 
@@ -89,10 +90,11 @@ int main(int argc, char* argv[]) {
       } break;
     }
 
-    sockpp::tcp_acceptor server(nport, qsize.getValue<uint32_t>());
+    sockpp::error_code   ec;
+    sockpp::tcp_acceptor server(nport, qsize.getValue<uint32_t>(), ec);
 
-    if (!server) {
-      spdlog::error("Failed to spawn server instance: {}", server.last_error_str());
+    if (ec) {
+      spdlog::error("Failed to spawn server instance: {}", ec.message());
       RunManager::stop();
       return;
     } else {
@@ -103,16 +105,14 @@ int main(int argc, char* argv[]) {
     while (RunManager::isRunning()) {
       sockpp::inet_address addr;
 
-      if (auto sock = server.accept(&addr)) {
+      if (auto ares = server.accept(&addr)) {
+        auto sock = ares.release();
         sock.set_non_blocking(false);
         spdlog::trace("New connection from {}", addr.to_string());
 
-        if (!sock) {
-          spdlog::error("Failed to accept incoming connection: ", server.last_error_str());
-          continue;
-        }
-
-        ClientLoop reader(sock, addr);
+        ClientLoop reader(std::move(sock), addr);
+      } else if (ares.is_error()) {
+        spdlog::error("Failed to accept incoming connection: ", ares.error_message());
       }
 
       std::this_thread::sleep_for(std::chrono::milliseconds(10));
